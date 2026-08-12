@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel — Real-time</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', sans-serif; }
+        body {
+            background: #0a0c0f;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            color: #eaeef2;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc0IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC4wMjUiIC8+PC9zdmc+');
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .container { max-width: 1400px; margin: 0 auto; position: relative; z-index: 2; }
+
+        .header {
+            background: rgba(10, 15, 20, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid #00ffff26;
+            border-radius: 2.5rem;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+        .header h1 { color: white; font-size: 2.8rem; text-shadow: 0 2px 5px cyan; }
+        .header h1 i { color: cyan; margin-right: 12px; }
+        .header p { color: #b0c4de; border-bottom: 1px dashed #2a3a4a; padding-bottom: 0.6rem; display: inline-block; }
+
+        .nav-buttons {
+            display: flex; gap: 1rem; justify-content: center; margin-top: 1.5rem; flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: transparent; color: #f0f6fc; border: 1.5px solid #00ffff66; padding: 0.8rem 2rem;
+            border-radius: 40px; text-decoration: none; font-weight: 600; transition: 0.25s;
+            display: inline-flex; align-items: center; gap: 8px;
+        }
+        .nav-btn:hover {
+            background: #00ffff20; border-color: #00ffff; transform: translateY(-3px); box-shadow: 0 10px 20px -8px #00ffff;
+        }
+
+        .admin-grid { display: grid; grid-template-columns: 1fr 2fr; gap: 2rem; }
+
+        /* quick actions card */
+        .admin-card {
+            background: rgba(8, 12, 18, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid #48bbff33;
+            border-radius: 2.5rem;
+            padding: 2rem;
+        }
+        .admin-card h2 { font-size: 2rem; margin-bottom: 1.5rem; color: white; display: flex; align-items: center; gap: 10px; }
+        .quick-actions { display: grid; gap: 1rem; }
+        .action-btn {
+            background: #0f1a24; border: 1px solid #2a4050; color: #c0d4e6; padding: 1.2rem; border-radius: 2rem;
+            cursor: pointer; font-weight: 600; font-size: 1.2rem; transition: 0.2s; display: flex; align-items: center; gap: 15px;
+        }
+        .action-btn:hover { background: #1e2f3d; border-color: #00ffff; color: white; transform: translateY(-2px); box-shadow: 0 10px 20px -5px #00ffff40; }
+
+        .complaint-list { max-height: 700px; overflow-y: auto; padding-right: 8px; }
+        .complaint-list::-webkit-scrollbar { width: 8px; }
+        .complaint-list::-webkit-scrollbar-track { background: #1a262e; border-radius: 4px; }
+        .complaint-list::-webkit-scrollbar-thumb { background: #00ffff; border-radius: 4px; }
+
+        .admin-complaint {
+            background: #0f1a24; border: 1px solid #263842; border-left: 5px solid #00ffff; border-radius: 2rem;
+            padding: 1.5rem; margin-bottom: 1.2rem;
+        }
+        .complaint-summary { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 0.8rem; }
+        .status-badge { padding: 0.3rem 1.5rem; border-radius: 40px; font-weight: 600; background: #1e2a36; }
+        .status-pending { background: #ff8c4220; color: #ffb347; border: 1px solid #ffb347; }
+        .status-in-progress { background: #3399ff20; color: #6a98fc; border: 1px solid #6a98fc; }
+        .status-resolved { background: #2cd48b20; color: #2cd48b; border: 1px solid #2cd48b; }
+
+        .complaint-actions { display: flex; gap: 10px; margin-top: 1rem; flex-wrap: wrap; }
+        .status-btn {
+            padding: 0.7rem 1.5rem; border: none; border-radius: 2rem; font-weight: 600; cursor: pointer;
+            transition: 0.2s; background: #1e2f3d; color: #b0d0e5; border: 1px solid #3a5f73;
+        }
+        .status-btn:hover { transform: translateY(-2px); filter: brightness(1.2); }
+        .btn-progress { background: #ffaa3310; border-color: #ffaa33; color: #ffbb66; }
+        .btn-resolve { background: #2cd48b10; border-color: #2cd48b; color: #8bffb0; }
+        .btn-comment { background: #3399ff10; border-color: #3399ff; color: #99ccff; }
+
+        /* modal same dark style */
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); align-items: center; justify-content: center; z-index: 2000; }
+        .modal-content { background: #0f1a24; border: 1px solid #00ffff; border-radius: 2.5rem; padding: 2rem; width: 90%; max-width: 500px; box-shadow: 0 20px 40px #00ffff20; }
+        .modal h3 { color: white; margin-bottom: 1.5rem; }
+        .modal input, .modal textarea { width: 100%; padding: 1rem; background: #1c2a36; border: 1px solid #2a4b5c; border-radius: 1.5rem; margin-bottom: 1rem; color: white; }
+        .modal textarea { min-height: 100px; }
+        .modal-buttons { display: flex; gap: 10px; margin-top: 1.5rem; }
+        .modal-btn { flex: 1; padding: 1rem; border-radius: 2rem; font-weight: 600; cursor: pointer; border: none; }
+        .btn-primary { background: #00ffff; color: #0a0c0f; }
+        .btn-secondary { background: #2a3a4a; color: white; }
+
+        @media (max-width: 1000px) { .admin-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-user-cog"></i> Admin Control</h1>
+            <p>manage, comment, resolve – full authority</p>
+            <div class="nav-buttons">
+                <a href="/" class="nav-btn"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                <a href="/submit" class="nav-btn"><i class="fas fa-plus"></i> Submit</a>
+                <a href="/view" class="nav-btn"><i class="fas fa-list-ul"></i> View</a>
+            </div>
+        </div>
+
+        <div class="admin-grid">
+            <div class="admin-card">
+                <h2><i class="fas fa-bolt"></i> Quick Actions</h2>
+                <div class="quick-actions">
+                    <button class="action-btn" onclick="refreshComplaints()"><i class="fas fa-sync-alt"></i> Refresh List</button>
+                    <button class="action-btn" onclick="showReport()"><i class="fas fa-chart-line"></i> Generate Report</button>
+                    <button class="action-btn" onclick="exportData()"><i class="fas fa-download"></i> Export Data</button>
+                </div>
+            </div>
+
+            <div class="admin-card">
+                <h2><i class="fas fa-comments"></i> Active Complaints</h2>
+                <div id="adminComplaintsList" class="complaint-list"><div class="loading" style="padding:2rem;text-align:center;">loading ...</div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- modals (unchanged functionality, only style) -->
+    <div id="commentModal" class="modal"><div class="modal-content"><h3><i class="fas fa-comment-medical"></i> Add Comment</h3><input type="hidden" id="commentComplaintId"><input type="text" id="commentUserName" placeholder="Your name"><textarea id="commentText" placeholder="Your comment..."></textarea><div class="modal-buttons"><button class="modal-btn btn-primary" onclick="submitComment()">Add</button><button class="modal-btn btn-secondary" onclick="closeModal('commentModal')">Cancel</button></div></div></div>
+    <div id="resolveModal" class="modal"><div class="modal-content"><h3><i class="fas fa-check-circle"></i> Resolve Complaint</h3><input type="hidden" id="resolveComplaintId"><textarea id="resolveText" placeholder="Resolution details..."></textarea><div class="modal-buttons"><button class="modal-btn btn-primary" onclick="submitResolution()">Resolve</button><button class="modal-btn btn-secondary" onclick="closeModal('resolveModal')">Cancel</button></div></div></div>
+
+    <script>
+        let complaints = [];
+        async function loadAdminComplaints() {
+            try {
+                const response = await fetch('/api/complaints');
+                const data = await response.json();
+                if (data.success) { complaints = data.complaints; displayAdminComplaints(); }
+            } catch (error) { console.error(error); document.getElementById('adminComplaintsList').innerHTML = '<div style="padding:2rem;text-align:center;">⚠️ error</div>'; }
+        }
+        function displayAdminComplaints() {
+            const list = document.getElementById('adminComplaintsList');
+            if (!complaints.length) { list.innerHTML = '<div style="padding: 2rem; text-align: center;">📭 no complaints</div>'; return; }
+            list.innerHTML = complaints.map(c => {
+                let statusClass = 'status-pending';
+                if (c.status === 'In Progress') statusClass = 'status-in-progress';
+                else if (c.status === 'Resolved') statusClass = 'status-resolved';
+                return `<div class="admin-complaint"><div class="complaint-summary"><div><strong style="font-size:1.3rem;">${c.title}</strong><div style="color:#aaa; margin-top:5px;"><i class="fas fa-user"></i> ${c.user_name} · ${c.created_at || ''} · ${c.priority}</div></div><div class="status-badge ${statusClass}">${c.status}</div></div><div style="color:#b0cde0;">${(c.description || '').substring(0,130)}...</div><div class="complaint-actions">${c.status !== 'In Progress' ? `<button class="status-btn btn-progress" onclick="updateStatus('${c._id}','In Progress')"><i class="fas fa-play"></i> In Progress</button>` : ''}<button class="status-btn btn-comment" onclick="openCommentModal('${c._id}')"><i class="fas fa-comment"></i> Comment</button>${c.status !== 'Resolved' ? `<button class="status-btn btn-resolve" onclick="openResolveModal('${c._id}')"><i class="fas fa-check"></i> Resolve</button>` : ''}</div></div>`}).join('');
+        }
+        async function updateStatus(id, status) {
+            const formData = new FormData(); formData.append('complaint_id', id); formData.append('status', status);
+            try {
+                const res = await fetch('/api/update_status', { method:'POST', body:formData });
+                if ((await res.json()).success) { alert('Status updated'); loadAdminComplaints(); }
+            } catch (e) { alert('error'); }
+        }
+        function openCommentModal(id) { document.getElementById('commentComplaintId').value = id; document.getElementById('commentModal').style.display = 'flex'; }
+        function openResolveModal(id) { document.getElementById('resolveComplaintId').value = id; document.getElementById('resolveModal').style.display = 'flex'; }
+        async function submitComment() {
+            const id = document.getElementById('commentComplaintId').value, name = document.getElementById('commentUserName').value, text = document.getElementById('commentText').value;
+            if (!name || !text) return alert('fill both');
+            const fd = new FormData(); fd.append('complaint_id',id); fd.append('user_name',name); fd.append('comment',text);
+            try {
+                const res = await fetch('/api/add_comment', { method:'POST', body:fd });
+                if ((await res.json()).success) { alert('comment added'); closeModal('commentModal'); loadAdminComplaints(); }
+            } catch (e) { alert('error'); }
+        }
+        async function submitResolution() {
+            const id = document.getElementById('resolveComplaintId').value, resolution = document.getElementById('resolveText').value;
+            if (!resolution) return alert('enter resolution');
+            const fd = new FormData(); fd.append('complaint_id',id); fd.append('resolution',resolution);
+            try {
+                const res = await fetch('/api/resolve', { method:'POST', body:fd });
+                if ((await res.json()).success) { alert('resolved'); closeModal('resolveModal'); loadAdminComplaints(); }
+            } catch (e) { alert('error'); }
+        }
+        function closeModal(modalId) { document.getElementById(modalId).style.display = 'none'; document.getElementById('commentText')?.value=''; document.getElementById('resolveText')?.value=''; document.getElementById('commentUserName')?.value=''; }
+        function refreshComplaints() { loadAdminComplaints(); }
+        function showReport() { alert('📊 report generation – premium feature'); }
+        function exportData() { alert('📥 export started (simulated)'); }
+        document.addEventListener('DOMContentLoaded', loadAdminComplaints);
+        setInterval(loadAdminComplaints, 15000);
+        window.onclick = e => { if (e.target.classList.contains('modal')) e.target.style.display = 'none'; };
+    </script>
+</body>
+</html>

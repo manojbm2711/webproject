@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>View Complaints — Real-time</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* ----- SAME DARK FOUNDATION ----- */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', 'Segoe UI', sans-serif; }
+        body {
+            background: #0a0c0f;
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+            color: #eaeef2;
+            position: relative;
+        }
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc0IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC4wMjUiIC8+PC9zdmc+');
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .container { max-width: 1300px; margin: 0 auto; position: relative; z-index: 2; }
+
+        .header {
+            background: rgba(10, 15, 20, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid #00ffff26;
+            border-radius: 2.5rem;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            box-shadow: 0 20px 40px -10px black;
+            text-align: center;
+        }
+        .header h1 {
+            color: white;
+            font-size: 2.8rem;
+            text-shadow: 0 2px 5px #00ffff80;
+        }
+        .header h1 i { color: #00ffff; margin-right: 12px; }
+        .header p { color: #b0c4de; border-bottom: 1px dashed #2a3a4a; padding-bottom: 0.6rem; display: inline-block; }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .nav-btn {
+            background: transparent;
+            color: #f0f6fc;
+            border: 1.5px solid #00ffff66;
+            padding: 0.8rem 2rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-btn:hover {
+            background: #00ffff20;
+            border-color: #00ffff;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px -8px #00ffff;
+        }
+
+        /* ----- FILTER BUTTONS (dark) ----- */
+        .controls {
+            background: rgba(8, 12, 18, 0.7);
+            backdrop-filter: blur(16px);
+            border: 1px solid #48bbff33;
+            border-radius: 3rem;
+            padding: 1.2rem 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .filter-btn {
+            background: transparent;
+            border: 1.5px solid #3a5f73;
+            color: #cbd5e0;
+            padding: 0.7rem 2rem;
+            border-radius: 3rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+        .filter-btn:hover, .filter-btn.active {
+            background: #00ffff;
+            border-color: #00ffff;
+            color: #0a0c0f;
+            box-shadow: 0 0 15px #00ffff;
+        }
+
+        /* ----- COMPLAINTS GRID (cards) ----- */
+        .complaints-container {
+            background: rgba(8, 12, 18, 0.6);
+            backdrop-filter: blur(16px);
+            border: 1px solid #48bbff33;
+            border-radius: 2.5rem;
+            padding: 2.5rem;
+        }
+        .complaints-grid { display: grid; gap: 1.8rem; }
+        .complaint-card {
+            background: #0f1a24;
+            border: 1px solid #263842;
+            border-left: 6px solid #00ffff;
+            border-radius: 2rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 15px 25px -10px black;
+            transition: 0.2s;
+        }
+        .complaint-card:hover { border-color: #00ffff80; background: #14222e; }
+        .complaint-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 1rem; }
+        .complaint-title { font-size: 1.7rem; font-weight: 600; color: white; }
+        .status-badge { padding: 0.5rem 1.8rem; border-radius: 40px; font-weight: 600; font-size: 0.95rem; background: #1e2a36; color: #ccc; }
+        .status-pending { background: #ff8c4220; color: #ffb347; border: 1px solid #ffb347; }
+        .status-in-progress { background: #3399ff20; color: #6a98fc; border: 1px solid #6a98fc; }
+        .status-resolved { background: #2cd48b20; color: #2cd48b; border: 1px solid #2cd48b; }
+        .complaint-meta { display: flex; gap: 2rem; flex-wrap: wrap; margin: 1rem 0; color: #a2bbd1; }
+        .complaint-description { color: #cfdeed; line-height: 1.6; margin: 1rem 0; }
+        .loading { text-align: center; padding: 3rem; color: #b0c4de; font-size: 1.2rem; }
+
+        @media (max-width: 700px) {
+            .complaint-header { flex-direction: column; align-items: start; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-clipboard-list"></i> All Complaints</h1>
+            <p>track & monitor in real‑time</p>
+            <div class="nav-buttons">
+                <a href="/" class="nav-btn"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                <a href="/submit" class="nav-btn"><i class="fas fa-plus"></i> Submit</a>
+                <a href="/admin" class="nav-btn"><i class="fas fa-user-shield"></i> Admin</a>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="filter-btn active" data-filter="all">📋 All</button>
+            <button class="filter-btn" data-filter="Pending">⏳ Pending</button>
+            <button class="filter-btn" data-filter="In Progress">⚙️ In Progress</button>
+            <button class="filter-btn" data-filter="Resolved">✅ Resolved</button>
+        </div>
+
+        <div class="complaints-container">
+            <div id="complaintsGrid" class="complaints-grid">
+                <div class="loading"><i class="fas fa-spinner fa-pulse"></i> Loading complaints...</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allComplaints = [];
+        async function loadComplaints() {
+            try {
+                const response = await fetch('/api/complaints');
+                const data = await response.json();
+                if (data.success) {
+                    allComplaints = data.complaints;
+                    filterComplaints('all');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('complaintsGrid').innerHTML = '<div class="loading">⚠️ error loading</div>';
+            }
+        }
+        function filterComplaints(filter) {
+            let filtered = allComplaints;
+            if (filter !== 'all') filtered = allComplaints.filter(c => c.status === filter);
+            displayComplaints(filtered);
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector(`.filter-btn[data-filter="${filter}"]`).classList.add('active');
+        }
+        function displayComplaints(complaints) {
+            const grid = document.getElementById('complaintsGrid');
+            if (!complaints.length) {
+                grid.innerHTML = '<div class="loading">📭 No complaints found</div>';
+                return;
+            }
+            grid.innerHTML = complaints.map(c => {
+                let statusClass = 'status-pending';
+                if (c.status === 'In Progress') statusClass = 'status-in-progress';
+                else if (c.status === 'Resolved') statusClass = 'status-resolved';
+                return `
+                <div class="complaint-card">
+                    <div class="complaint-header">
+                        <div class="complaint-title">${c.title}</div>
+                        <div class="status-badge ${statusClass}">${c.status}</div>
+                    </div>
+                    <div class="complaint-meta">
+                        <div><i class="fas fa-user"></i> ${c.user_name}</div>
+                        <div><i class="fas fa-calendar"></i> ${c.created_at || 'recent'}</div>
+                        <div><i class="fas fa-bolt"></i> ${c.priority}</div>
+                        <div><i class="fas fa-tag"></i> ${c.category}</div>
+                    </div>
+                    <div class="complaint-description">${c.description}</div>
+                    ${c.comments && c.comments.length ? `<div><i class="fas fa-comment-dots" style="color:#6a98fc"></i> ${c.comments.length} comment(s)</div>` : ''}
+                </div>`}).join('');
+        }
+        document.addEventListener('DOMContentLoaded', loadComplaints);
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => filterComplaints(btn.dataset.filter));
+        });
+        setInterval(loadComplaints, 10000);
+    </script>
+</body>
+</html>

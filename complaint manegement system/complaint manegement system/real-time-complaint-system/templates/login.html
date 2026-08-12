@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Real‑time Complaint System — Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+        }
+
+        body {
+            background: #0a0c0f;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            color: #eaeef2;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIzMDAiIGhlaWdodD0iMzAwIj48ZmlsdGVyIGlkPSJmIj48ZmVUdXJidWxlbmNlIHR5cGU9ImZyYWN0YWxOb2lzZSIgYmFzZUZyZXF1ZW5jeT0iLjc0IiBudW1PY3RhdmVzPSIzIiAvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSIxMDAlIiBoZWlnaHQ9IjEwMCUiIGZpbHRlcj0idXJsKCNmKSIgb3BhY2l0eT0iMC4wMjUiIC8+PC9zdmc+');
+            opacity: 0.2;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .login-container {
+            max-width: 1100px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .header {
+            background: rgba(10, 15, 20, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 255, 255, 0.15);
+            border-radius: 2.5rem;
+            padding: 2rem;
+            margin-bottom: 2.5rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #ffffff;
+            font-size: clamp(1.8rem, 5vw, 2.8rem);
+            margin-bottom: 0.3rem;
+            text-shadow: 0 2px 5px rgba(0, 255, 255, 0.3);
+        }
+
+        .header h1 i {
+            color: #00ffff;
+            margin-right: 10px;
+        }
+
+        .header p {
+            color: #b0c4de;
+            font-size: 1.2rem;
+            border-bottom: 1px dashed #2a3a4a;
+            padding-bottom: 0.4rem;
+            display: inline-block;
+        }
+
+        .live-badge {
+            display: inline-block;
+            background: #00aa4e;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-left: 8px;
+            animation: pulse 1.8s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.4; background: #00ffff; }
+            100% { opacity: 1; }
+        }
+
+        .login-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .login-card {
+            background: #0f1419;
+            border: 1px solid #26323f;
+            border-radius: 2.5rem;
+            padding: 2.8rem 2rem;
+            text-align: center;
+            transition: all 0.25s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .login-card:hover {
+            transform: translateY(-10px);
+            border-color: #00ffff80;
+            box-shadow: 0 30px 50px -15px #00ffff;
+        }
+
+        .admin-card {
+            border-top: 5px solid #ff7c50;
+        }
+        .user-card {
+            border-top: 5px solid #3bc0ff;
+        }
+
+        .icon-circle {
+            width: 110px;
+            height: 110px;
+            background: #1a2835;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.8rem;
+            border: 2px solid rgba(0, 255, 255, 0.3);
+        }
+
+        .icon-circle i {
+            font-size: 4rem;
+        }
+
+        .admin-icon {
+            color: #ff9f7c;
+        }
+        .user-icon {
+            color: #7ad0ff;
+        }
+
+        .login-card h2 {
+            font-size: 2.6rem;
+            margin-bottom: 0.8rem;
+            color: #ffffff;
+            text-shadow: 0 2px 10px rgba(0, 255, 255, 0.3);
+        }
+
+        .role-badge {
+            font-size: 1.1rem;
+            padding: 0.3rem 1.4rem;
+            border-radius: 40px;
+            background: #1e2a34;
+            color: #bdd3e8;
+            margin-bottom: 2rem;
+            border: 1px solid #3a4c5e;
+        }
+
+        .login-form {
+            width: 100%;
+            max-width: 300px;
+        }
+
+        .input-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            color: #a2bbd1;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .input-field {
+            width: 100%;
+            background: #1b2630;
+            border: 1px solid #314a5a;
+            border-radius: 50px;
+            padding: 0.9rem 1.5rem;
+            color: #f0f6fc;
+            outline: none;
+        }
+
+        .input-field:focus {
+            border-color: #00ffff;
+            box-shadow: 0 0 15px #00ffff40;
+        }
+
+        .login-btn {
+            background: transparent;
+            border: 2px solid;
+            border-radius: 60px;
+            padding: 0.9rem 2rem;
+            width: 100%;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+            margin: 0.5rem 0 1rem;
+        }
+
+        .admin-btn {
+            border-color: #ff7c50;
+        }
+        .admin-btn:hover {
+            background: #ff7c50;
+            color: #0a0c0f;
+        }
+        .user-btn {
+            border-color: #3bc0ff;
+        }
+        .user-btn:hover {
+            background: #3bc0ff;
+            color: #0a0c0f;
+        }
+
+        .error-message {
+            color: #ff6b6b;
+            font-size: 0.9rem;
+            min-height: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 2.5rem;
+            color: #5f7485;
+            border-top: 1px solid #1e2a34;
+            padding-top: 1.5rem;
+        }
+
+        @media (max-width: 750px) {
+            .login-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="login-container">
+    <div class="header">
+        <h1>
+            <i class="fas fa-shield-halved"></i> 
+            Complaint System · Login
+            <span class="live-badge"></span>
+        </h1>
+        <p><i class="fas fa-key"></i> select your role to continue</p>
+    </div>
+
+    <div class="login-grid">
+        <!-- ADMIN LOGIN -->
+        <div class="login-card admin-card">
+            <div class="icon-circle">
+                <i class="fas fa-user-shield admin-icon"></i>
+            </div>
+            <h2>Admin</h2>
+            <span class="role-badge"><i class="fas fa-lock"></i> full access</span>
+
+            <div class="login-form">
+                <div class="input-group">
+                    <label><i class="far fa-envelope"></i> email</label>
+                    <input type="email" class="input-field" placeholder="admin@system.com" id="adminEmail" value="admin@system.com">
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-lock"></i> password</label>
+                    <input type="password" class="input-field" placeholder="••••••••" id="adminPassword" value="admin123">
+                </div>
+                <div id="adminError" class="error-message"></div>
+                <button class="login-btn admin-btn" onclick="handleAdminLogin()">
+                    <i class="fas fa-sign-in-alt"></i> login as admin
+                </button>
+            </div>
+            <div style="color: #8fa3b7; font-size: 0.9rem;">
+                <i class="fas fa-shield"></i> Demo: admin@system.com / admin123
+            </div>
+        </div>
+
+        <!-- USER LOGIN -->
+        <div class="login-card user-card">
+            <div class="icon-circle">
+                <i class="fas fa-user user-icon"></i>
+            </div>
+            <h2>User</h2>
+            <span class="role-badge"><i class="fas fa-pen"></i> submit only</span>
+
+            <div class="login-form">
+                <div class="input-group">
+                    <label><i class="far fa-envelope"></i> email</label>
+                    <input type="email" class="input-field" placeholder="user@example.com" id="userEmail" value="user@example.com">
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-lock"></i> password</label>
+                    <input type="password" class="input-field" placeholder="••••••••" id="userPassword" value="user123">
+                </div>
+                <div id="userError" class="error-message"></div>
+                <button class="login-btn user-btn" onclick="handleUserLogin()">
+                    <i class="fas fa-sign-in-alt"></i> login as user
+                </button>
+            </div>
+            <div style="color: #8fa3b7; font-size: 0.9rem;">
+                <i class="fas fa-clipboard-list"></i> Demo: user@example.com / user123
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>
+            <i class="fas fa-bolt"></i> 
+            © 2024 — Real‑Time Complaint System 
+            <i class="fas fa-database"></i> Flask + SQLite
+        </p>
+    </div>
+</div>
+
+<script>
+    localStorage.clear();
+
+    function handleAdminLogin() {
+        const email = document.getElementById('adminEmail').value.trim();
+        const password = document.getElementById('adminPassword').value.trim();
+        const errorDiv = document.getElementById('adminError');
+
+        if (email === 'admin@system.com' && password === 'admin123') {
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('userRole', 'admin');
+            localStorage.setItem('userEmail', email);
+            window.location.href = '/dashboard.html';
+        } else {
+            errorDiv.textContent = 'Invalid credentials';
+        }
+    }
+
+    function handleUserLogin() {
+        const email = document.getElementById('userEmail').value.trim();
+        const password = document.getElementById('userPassword').value.trim();
+        const errorDiv = document.getElementById('userError');
+
+        if (email === 'user@example.com' && password === 'user123') {
+            localStorage.setItem('isLoggedIn', 'true');
+            localStorage.setItem('userRole', 'user');
+            localStorage.setItem('userEmail', email);
+            window.location.href = '/submit.html';
+        } else {
+            errorDiv.textContent = 'Invalid credentials';
+        }
+    }
+
+    document.querySelectorAll('.input-field').forEach(field => {
+        field.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                if (field.closest('.admin-card')) handleAdminLogin();
+                else handleUserLogin();
+            }
+        });
+    });
+</script>
+</body>
+</html>
